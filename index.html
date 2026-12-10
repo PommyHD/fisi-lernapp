@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f2f4f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FISI AP2">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>FISI Lernapp AP2</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="top"><div id="title">FISI Lernapp</div><div id="topright"></div></header>
+  <main id="main"></main>
+  <nav id="tabs">
+    <button data-tab="home"><span>🏠</span>Start</button>
+    <button data-tab="practice"><span>✏️</span>Üben</button>
+    <button data-tab="exam"><span>🎯</span>Prüfung</button>
+    <button data-tab="cards"><span>🗂️</span>Karten</button>
+    <button data-tab="tools"><span>🧰</span>Tools</button>
+  </nav>
+</div>
+<noscript>Diese App braucht JavaScript.</noscript>
+<script src="core.js"></script>
+<script src="fragen-net.js"></script>
+<script src="fragen-net2.js"></script>
+<script src="fragen-sys.js"></script>
+<script src="fragen-sys2.js"></script>
+<script src="fragen-sec.js"></script>
+<script src="fragen-wiso.js"></script>
+<script src="fragen-wiso2.js"></script>
+<script src="karten.js"></script>
+<script src="spicker.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

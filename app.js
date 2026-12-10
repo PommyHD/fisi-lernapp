@@ -225,12 +225,13 @@ function drawRun() {
   h += `<div class="card">${bodyHTML(it, { locked: practice && it.checked, reveal, tickLocked: false })}</div>`;
   if (reveal && q.ty !== 'free') {
     const ok = grade(it) === 1;
-    h += `<div class="expl ${ok ? 'ok' : 'bad'}"><b>${ok ? 'Richtig!' : (q.ty === 'match' && grade(it) > 0 ? 'Teilweise richtig.' : 'Leider falsch.')}</b><br>${fmt(q.e)}</div>`;
+    h += `<div class="expl ${ok ? 'ok' : 'bad'}"><b>${it.skipped && !ok ? 'Übersprungen – so wäre es richtig:' : ok ? 'Richtig!' : (q.ty === 'match' && grade(it) > 0 ? 'Teilweise richtig.' : 'Leider falsch.')}</b><br>${fmt(q.e)}</div>`;
   } else if (reveal && q.e) h += `<div class="expl">${fmt(q.e)}</div>`;
   h += '<div class="sticky stack">';
   if (practice) {
-    if (!it.checked) h += `<button class="btn" id="main-btn" data-act="check" ${answered(it) || q.ty === 'free' ? '' : 'disabled'}>${q.ty === 'free' ? 'Lösung zeigen' : 'Prüfen'}</button><button class="btn ghost" data-act="skip">Überspringen</button>`;
-    else h += `<button class="btn" data-act="next">${run.i + 1 >= n ? 'Auswertung' : 'Weiter'}</button>`;
+    const back = `<button class="btn ghost" data-act="prev" ${run.i === 0 ? 'disabled' : ''}>← Zurück</button>`;
+    if (!it.checked) h += `<button class="btn" id="main-btn" data-act="check" ${answered(it) || q.ty === 'free' ? '' : 'disabled'}>${q.ty === 'free' ? 'Lösung zeigen' : 'Prüfen'}</button><div class="grid2">${back}<button class="btn ghost" data-act="skip">Überspringen</button></div>`;
+    else h += `<div class="grid2">${back}<button class="btn" data-act="next">${run.i + 1 >= n ? 'Auswertung' : 'Weiter'}</button></div>`;
   } else {
     h += `<div class="grid2"><button class="btn ghost" data-act="prev" ${run.i === 0 ? 'disabled' : ''}>Zurück</button><button class="btn ghost" data-act="flag">${it.flag ? '⚑ Markiert' : '⚐ Markieren'}</button></div>`;
     h += `<div class="grid2"><button class="btn sec" data-act="nav">Übersicht</button><button class="btn" data-act="${run.i + 1 >= n ? 'nav' : 'next'}">${run.i + 1 >= n ? 'Zur Abgabe' : 'Weiter'}</button></div>`;
@@ -246,14 +247,19 @@ function finishItemPractice(it) {
 }
 function drawSummary() {
   $('#topright').innerHTML = '';
+  const isOk = (i) => (i.q.ty === 'free' ? grade(i) >= 0.7 : grade(i) === 1);
   const items = run.items.filter((i) => i.checked);
-  const ok = items.filter((i) => (i.q.ty === 'free' ? grade(i) >= 0.7 : grade(i) === 1)).length;
-  const bad = items.filter((i) => !(i.q.ty === 'free' ? grade(i) >= 0.7 : grade(i) === 1));
-  let h = `<div class="card" style="text-align:center"><div class="big">${ok} / ${items.length}</div><div class="muted">richtig beantwortet (${pct(ok, items.length)} %)</div></div>`;
-  if (bad.length) {
-    h += `<button class="btn" data-act="repeatbad">Falsche wiederholen (${bad.length})</button><h2>Zum Nachlesen</h2>`;
-    for (const it of bad) h += `<details><summary>${esc(it.q.q.slice(0, 90))}${it.q.q.length > 90 ? '…' : ''}</summary>${it.q.ty === 'free' ? '<div class="muster">' + fmt(it.q.m) + '</div>' : bodyHTML(it, { locked: true, reveal: true, tickLocked: true }) + '<div class="expl">' + fmt(it.q.e) + '</div>'}</details>`;
-  } else h += '<div class="expl ok"><b>Alles richtig – stark!</b></div>';
+  const ok = items.filter(isOk).length;
+  const bad = items.filter((i) => !isOk(i));
+  let h = `<div class="card" style="text-align:center"><div class="big">${ok} / ${run.items.length}</div><div class="muted">richtig beantwortet (${pct(ok, run.items.length)} %)</div></div>`;
+  if (bad.length) h += `<button class="btn" data-act="repeatbad">Falsche wiederholen (${bad.length})</button>`;
+  else h += '<div class="expl ok"><b>Alles richtig – stark!</b></div>';
+  h += '<h2>Alle Fragen zum Nachlesen</h2>';
+  run.items.forEach((it, i) => {
+    const mark = !it.checked ? '–' : isOk(it) ? '✓' : '✗';
+    const cls = !it.checked ? '' : isOk(it) ? 'ok' : 'bad';
+    h += `<details><summary><span class="pill ${cls}">${mark}</span> ${i + 1}. ${esc(it.q.q.slice(0, 80))}${it.q.q.length > 80 ? '…' : ''}${it.skipped ? ' <span class="muted">(übersprungen)</span>' : ''}</summary>${it.q.ty === 'free' ? '<div class="muster">' + fmt(it.q.m) + '</div>' : bodyHTML(it, { locked: true, reveal: true, tickLocked: true }) + '<div class="expl">' + fmt(it.q.e) + '</div>'}</details>`;
+  });
   h += '<div class="sticky"><button class="btn sec" data-act="closerun">Zurück zur Auswahl</button></div>';
   setMain(h);
 }
@@ -551,7 +557,7 @@ const ACT = {
     drawRun();
   },
   check() { const it = run.items[run.i]; it.checked = true; if (it.q.ty !== 'free') finishItemPractice(it); drawRun(); },
-  skip() { run.i = Math.min(run.i + 1, run.items.length - 1); if (run.items.length === 1) return; drawRun(); },
+  skip() { const it = run.items[run.i]; it.checked = true; it.skipped = true; if (it.q.ty !== 'free') finishItemPractice(it); drawRun(); },
   next() {
     const it = run.items[run.i];
     if (run.kind === 'practice') { if (it.checked) finishItemPractice(it); if (run.i + 1 >= run.items.length) { run.view = 'summary'; return drawRun(); } }

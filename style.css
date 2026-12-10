@@ -105,3 +105,5 @@ th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: upp
 textarea.mono, .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
 .opt:disabled, select:disabled, input:disabled, textarea:disabled { opacity: 1; color: var(--text); -webkit-text-fill-color: var(--text); }
 button:disabled.btn { opacity: .4; }
+
+.flash .face.back { text-align: left; justify-content: flex-start; align-items: flex-start; font-size: 15.5px; line-height: 1.5; }
